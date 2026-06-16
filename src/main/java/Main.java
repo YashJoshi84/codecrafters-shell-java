@@ -10,7 +10,7 @@ public class Main {
             break;
         }
         if(input.equals("echo")){
-            String line=sc.nextLine();
+            String line=sc.nextLine().trim();
             System.out.println(line);
         }
         else
