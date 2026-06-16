@@ -9,7 +9,7 @@ public class Main {
         if(input.equals("type")){
             String cmd=sc.nextLine().trim();
             if(cmd.equals("echo")||cmd.equals("exit")){
-                System.out.println(cmd+"is a shell builtin");
+                System.out.println(cmd+" is a shell builtin");
             }
             else{
                 System.out.println(cmd+": not found");
