@@ -15,10 +15,10 @@ public class Main {
                 System.out.println(cmd+": not found");
             }
         }
-        if(input.equals("exit")){
+        else if(input.equals("exit")){
             break;
         }
-        if(input.equals("echo")){
+        else if(input.equals("echo")){
             String line=sc.nextLine().trim();
             System.out.println(line);
         }
