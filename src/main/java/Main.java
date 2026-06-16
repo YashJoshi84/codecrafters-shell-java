@@ -8,7 +8,7 @@ public class Main {
         String input=sc.next();
         if(input.equals("type")){
             String cmd=sc.nextLine().trim();
-            if(cmd.equals("echo")||cmd.equals("exit")){
+            if(cmd.equals("echo")||cmd.equals("exit")||cmd.equals("type")){
                 System.out.println(cmd+" is a shell builtin");
             }
             else{
