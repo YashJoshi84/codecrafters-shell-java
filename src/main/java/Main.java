@@ -30,7 +30,7 @@ public class Main {
             else if (cmd.equals("pwd")){
                 System.out.println(System.getProperty("user.dir"));
             }
-            else if(getExecutable(parts[0]) !=null){
+            else if(getExecutable(cmd) !=null){
                 Process process=Runtime.getRuntime().exec(parts);
                 process.getInputStream().transferTo(System.out);
             }
