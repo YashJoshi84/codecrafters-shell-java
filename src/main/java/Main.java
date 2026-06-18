@@ -31,7 +31,7 @@ public class Main {
             }
             else {
 
-                System.out.println(cmd + ": command not found");
+                System.out.println(parts[0] + ": command not found");
 
             }
         }
