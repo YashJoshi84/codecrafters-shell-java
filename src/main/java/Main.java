@@ -14,18 +14,20 @@ public class Main {
 
         while (true) {
             System.out.print("$ ");
-            String cmd = sc.nextLine();
+            String input = sc.nextLine();
+
+            String cmd = input.indexOf(" ") == -1 ? input : input.substring(0, input.indexOf(" "));
+            String rem = input.indexOf(" ") == -1 ? "" : input.substring(input.indexOf(" ") + 1);
             String[] parts = cmd.split(" ");
             
             if (cmd.equals("exit")) {
                 break;
-            } else if (cmd.startsWith("echo")) {
-                System.out.println(cmd.substring(5));
-            } else if (cmd.startsWith("type")) {
-                String typeArg = cmd.substring(5);
-                System.out.println(type(typeArg));
-            } 
-            else if (cmd.startsWith("pwd")){
+            } else if (cmd.equals("type")) {
+                System.out.println(type(rem));
+            } else if (cmd.equals("echo")) {
+                System.out.println(rem);
+            }  
+            else if (cmd.equals("pwd")){
                 System.out.println(System.getProperty("user.dir"));
             }
             else if(getExecutable(parts[0]) !=null){
