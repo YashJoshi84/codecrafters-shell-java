@@ -1,46 +1,81 @@
 import java.util.Scanner;
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
+import java.io.Reader;
 
 public class Main {
     public static void main(String[] args) throws Exception {
-        Scanner sc=new Scanner(System.in); 
-        while(true){
-        System.out.print("$ ");
-        String input=sc.next();
-        if(input.equals("type")){
-            String cmd=sc.nextLine().trim();
-            if(cmd.equals("echo")||cmd.equals("exit")||cmd.equals("type")){
-                System.out.println(cmd+" is a shell builtin");
-            }
-            
-            else{
-                String path=System.getenv("PATH");
-                String[] dirs =path.split(":");
-                boolean found=false;
-                for(String dir:dirs){
-                    File file= new File(dir,cmd);
+        Scanner sc = new Scanner(System.in);
+        String path = System.getenv("PATH");
+        String[] pathDirs = path.split(":");
 
+        while (true) {
+            System.out.print("$ ");
+            String cmd = sc.nextLine();
+            String []parts=cmd.split(" ");
+            String commandName=parts[0];
+            if (cmd.equals("exit")) {
+                break;
+            } else if (cmd.startsWith("echo")) {
+                System.out.println(cmd.substring(5));
+            } else if (cmd.startsWith("type")) {
+                String typeArg = cmd.substring(5);
+                System.out.println(type(typeArg));
+            } else {
+                boolean found=false;
+        
+                for(int i=0;i<pathDirs.length;i++){
+                    File file=new File(pathDirs[i],parts[0]);
                     if(file.exists() && file.canExecute()){
-                        System.out.println(cmd+" is "+ file.getAbsolutePath());
+                        String executablePath= file.getAbsolutePath();
                         found=true;
+                        parts[0]=executablePath;
                         break;
                     }
                 }
-                if(!found){
+
+                if(found){
+                    ProcessBuilder pb= new ProcessBuilder(parts);
+                    Process process=pb.start();
                     
-                    System.out.println(cmd+": not found");
+                    BufferedReader br= new BufferedReader(new InputStreamReader(process.getInputStream()));
+                    String output;
+                    while((output = br.readLine()) !=null){
+                        System.out.println(output);
+                    }
+                    process.waitFor();
+                }
+                
+                
+                else{
+
+                    System.out.println( commandName + ": command not found");
                 }
             }
         }
-        else if(input.equals("exit")){
-            break;
+
+        sc.close();
+    }
+
+    public static String type(String cmd) {
+        String[] commands = { "exit", "echo", "type" };
+        String path = System.getenv("PATH");
+        String[] pathDirs = path.split(":");
+
+        // boolean isBuiltIn=false;
+        for (int i = 0; i < commands.length; i++) {
+            if (commands[i].equals(cmd)) {
+                return cmd + " is a shell builtin";
+            }
         }
-        else if(input.equals("echo")){
-            String line=sc.nextLine().trim();
-            System.out.println(line);
+        for (int i = 0; i < pathDirs.length; i++) {
+            File file = new File(pathDirs[i], cmd);
+            if (file.exists() && file.canExecute()) {
+                return cmd + " is " + file.getAbsolutePath();
+            }
         }
-        else
-            System.out.println(input+": command not found");
-        }
+
+        return cmd + ": not found";
     }
 }
