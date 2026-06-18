@@ -25,6 +25,9 @@ public class Main {
                 String typeArg = cmd.substring(5);
                 System.out.println(type(typeArg));
             } 
+            else if (parts[0]=="pwd"){
+                System.out.println(System.getProperty("user.dir"));
+            }
             else if(getExecutable(parts[0]) !=null){
                 Process process=Runtime.getRuntime().exec(parts);
                 process.getInputStream().transferTo(System.out);
@@ -40,7 +43,7 @@ public class Main {
     }
 
     public static String type(String cmd) {
-        String[] commands = { "exit", "echo", "type" };
+        String[] commands = { "exit", "echo", "type" , "pwd"};
         String path = System.getenv("PATH");
         String[] pathDirs = path.split(":");
 
