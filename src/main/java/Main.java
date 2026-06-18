@@ -1,6 +1,8 @@
+import java.util.ArrayList;
 import java.util.Scanner;
 import java.io.BufferedReader;
 import java.io.File;
+import java.util.*;
 import java.io.InputStreamReader;
 import java.io.Reader;
 
@@ -24,19 +26,25 @@ public class Main {
                 System.out.println(type(typeArg));
             } else {
                 boolean found=false;
-        
+                String executablePath=null;
                 for(int i=0;i<pathDirs.length;i++){
                     File file=new File(pathDirs[i],parts[0]);
                     if(file.exists() && file.canExecute()){
-                        String executablePath= file.getAbsolutePath();
+                         executablePath= file.getAbsolutePath();
                         found=true;
-                        parts[0]=executablePath;
                         break;
                     }
                 }
 
                 if(found){
-                    ProcessBuilder pb= new ProcessBuilder(parts);
+                    List<String> commandArgs= new ArrayList<>();
+
+                    commandArgs.add(executablePath);
+                    for(String part:parts){
+                        commandArgs.add(part);
+                    }
+
+                    ProcessBuilder pb= new ProcessBuilder(commandArgs);
                     Process process=pb.start();
                     
                     BufferedReader br= new BufferedReader(new InputStreamReader(process.getInputStream()));
