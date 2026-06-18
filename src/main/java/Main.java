@@ -18,7 +18,7 @@ public class Main {
 
             String cmd = input.indexOf(" ") == -1 ? input : input.substring(0, input.indexOf(" "));
             String rem = input.indexOf(" ") == -1 ? "" : input.substring(input.indexOf(" ") + 1);
-            String[] parts = cmd.split(" ");
+            String[] parts = input.split(" ");
             
             if (cmd.equals("exit")) {
                 break;
