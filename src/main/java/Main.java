@@ -16,7 +16,7 @@ public class Main {
             System.out.print("$ ");
             String cmd = sc.nextLine();
             String[] parts = cmd.split(" ");
-            String commandName = parts[0];
+            
             if (cmd.equals("exit")) {
                 break;
             } else if (cmd.startsWith("echo")) {
@@ -24,36 +24,15 @@ public class Main {
             } else if (cmd.startsWith("type")) {
                 String typeArg = cmd.substring(5);
                 System.out.println(type(typeArg));
-            } else {
-                boolean found = false;
-                String executablePath = null;
-                for (int i = 0; i < pathDirs.length; i++) {
-                    File file = new File(pathDirs[i], parts[0]);
-                    if (file.exists() && file.canExecute()) {
-                        executablePath = file.getAbsolutePath();
-                        found = true;
-                        break;
-                    }
-                }
+            } 
+            else if(getExecutable(parts[0]) !=null){
+                Process process=Runtime.getRuntime().exec(parts);
+                process.getInputStream().transferTo(System.out);
+            }
+            else {
 
-                if (found) {
-                    parts[0] = executablePath;
+                System.out.println(cmd + ": command not found");
 
-                    ProcessBuilder pb = new ProcessBuilder(parts);
-                    Process process = pb.start();
-
-                    BufferedReader br = new BufferedReader(new InputStreamReader(process.getInputStream()));
-                    String output;
-                    while ((output = br.readLine()) != null) {
-                        System.out.println(output);
-                    }
-                    process.waitFor();
-                }
-
-                else {
-
-                    System.out.println(commandName + ": command not found");
-                }
             }
         }
 
@@ -79,5 +58,18 @@ public class Main {
         }
 
         return cmd + ": not found";
+    }
+
+    public static String getExecutable(String cmd) {
+        String path = System.getenv("PATH");
+        String[] pathDir = path.split(":");
+
+        for (String dir : pathDir) {
+            File file = new File(dir, cmd);
+            if (file.exists() && file.canExecute())
+                return file.getAbsolutePath();
+        }
+
+        return null;
     }
 }
