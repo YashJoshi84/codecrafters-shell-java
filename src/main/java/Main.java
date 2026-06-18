@@ -25,7 +25,7 @@ public class Main {
                 String typeArg = cmd.substring(5);
                 System.out.println(type(typeArg));
             } 
-            else if (parts[0]=="pwd"){
+            else if (cmd.startsWith("pwd")){
                 System.out.println(System.getProperty("user.dir"));
             }
             else if(getExecutable(parts[0]) !=null){
