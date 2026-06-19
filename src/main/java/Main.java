@@ -15,7 +15,7 @@ public class Main {
         String path = System.getenv("PATH");
         String[] pathDirs = path.split(":");
 
-        File currentDir=new File(System.getProperty("user.dir"));
+        File currentDir = new File(System.getProperty("user.dir"));
         while (true) {
             System.out.print("$ ");
             String input = sc.nextLine();
@@ -24,32 +24,33 @@ public class Main {
             String rem = input.indexOf(" ") == -1 ? "" : input.substring(input.indexOf(" ") + 1);
             String[] parts = input.split(" ");
 
-            
             if (cmd.equals("exit")) {
                 break;
             } else if (cmd.equals("type")) {
                 System.out.println(type(rem));
             } else if (cmd.equals("echo")) {
                 System.out.println(rem);
-            }  
-            else if (cmd.equals("pwd")){
+            } else if (cmd.equals("pwd")) {
                 System.out.println(currentDir.getAbsolutePath());
-            }
-            else if(cmd.equals("cd")){
-               
-                File newDir=new File(rem);
-                if(newDir.exists() && newDir.isDirectory()){
-                    currentDir=newDir;
+            } else if (cmd.equals("cd")) {
+                File newDir;
+                if(rem.startsWith("/")){
+                    newDir = new File(rem);
+
                 }
                 else{
-                    System.out.println("cd: "+rem+": No such file or directory");
+                    newDir=new File(currentDir,rem);
                 }
-            }
-            else if(getExecutable(cmd) !=null){
-                Process process=Runtime.getRuntime().exec(parts);
+                newDir=newDir.getCanonicalFile();
+                if (newDir.exists() && newDir.isDirectory()) {
+                    currentDir = newDir;
+                } else {
+                    System.out.println("cd: " + rem + ": No such file or directory");
+                }
+            } else if (getExecutable(cmd) != null) {
+                Process process = Runtime.getRuntime().exec(parts);
                 process.getInputStream().transferTo(System.out);
-            }
-            else {
+            } else {
 
                 System.out.println(parts[0] + ": command not found");
 
@@ -60,7 +61,7 @@ public class Main {
     }
 
     public static String type(String cmd) {
-        String[] commands = { "exit", "echo", "type" , "pwd"};
+        String[] commands = { "exit", "echo", "type", "pwd","cd" };
         String path = System.getenv("PATH");
         String[] pathDirs = path.split(":");
 
@@ -92,4 +93,5 @@ public class Main {
 
         return null;
     }
+
 }
