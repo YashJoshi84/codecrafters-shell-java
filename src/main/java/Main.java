@@ -36,13 +36,13 @@ public class Main {
                 System.out.println(currentDir.getAbsolutePath());
             }
             else if(cmd.equals("cd")){
-                String dirName=rem;
-                File newDir=new File(dirName);
+               
+                File newDir=new File(rem);
                 if(newDir.exists() && newDir.isDirectory()){
                     currentDir=newDir;
                 }
                 else{
-                    System.out.println("cd: "+dirName+" No such file or directory");
+                    System.out.println("cd: "+rem+": No such file or directory");
                 }
             }
             else if(getExecutable(cmd) !=null){
