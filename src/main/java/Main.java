@@ -1,5 +1,8 @@
 import java.util.ArrayList;
 import java.util.Scanner;
+
+import javax.sound.sampled.SourceDataLine;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.util.*;
@@ -12,6 +15,7 @@ public class Main {
         String path = System.getenv("PATH");
         String[] pathDirs = path.split(":");
 
+        File currentDir=new File(System.getProperty("user.dir"));
         while (true) {
             System.out.print("$ ");
             String input = sc.nextLine();
@@ -19,6 +23,7 @@ public class Main {
             String cmd = input.indexOf(" ") == -1 ? input : input.substring(0, input.indexOf(" "));
             String rem = input.indexOf(" ") == -1 ? "" : input.substring(input.indexOf(" ") + 1);
             String[] parts = input.split(" ");
+
             
             if (cmd.equals("exit")) {
                 break;
@@ -28,7 +33,17 @@ public class Main {
                 System.out.println(rem);
             }  
             else if (cmd.equals("pwd")){
-                System.out.println(System.getProperty("user.dir"));
+                System.out.println(currentDir.getAbsolutePath());
+            }
+            else if(cmd.equals("cd")){
+                String dirName=rem;
+                File newDir=new File(dirName);
+                if(newDir.exists() && newDir.isDirectory()){
+                    currentDir=newDir;
+                }
+                else{
+                    System.out.println("cd: "+dirName+" No such file or directory");
+                }
             }
             else if(getExecutable(cmd) !=null){
                 Process process=Runtime.getRuntime().exec(parts);
