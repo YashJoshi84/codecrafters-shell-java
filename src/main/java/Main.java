@@ -14,6 +14,7 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         String path = System.getenv("PATH");
         String[] pathDirs = path.split(":");
+        String home=System.getenv("HOME");
 
         File currentDir = new File(System.getProperty("user.dir"));
         while (true) {
@@ -37,6 +38,9 @@ public class Main {
                 if(rem.startsWith("/")){
                     newDir = new File(rem);
 
+                }
+                else if(rem.startsWith("~")){
+                    newDir=new File(home);
                 }
                 else{
                     newDir=new File(currentDir,rem);
