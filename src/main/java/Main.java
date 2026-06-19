@@ -21,9 +21,11 @@ public class Main {
             System.out.print("$ ");
             String input = sc.nextLine();
 
-            String cmd = input.indexOf(" ") == -1 ? input : input.substring(0, input.indexOf(" "));
-            String rem = input.indexOf(" ") == -1 ? "" : input.substring(input.indexOf(" ") + 1);
-            String[] parts = input.split(" ");
+            List<String> parts=parseCommands(input);
+
+            if(parts.isEmpty()) continue;
+            String cmd=parts.get(0);
+            String rem= parts.size()>1 ? String.join(" ", parts.subList(1, parts.size())) : "";
 
             if (cmd.equals("exit")) {
                 break;
@@ -52,11 +54,11 @@ public class Main {
                     System.out.println("cd: " + rem + ": No such file or directory");
                 }
             } else if (getExecutable(cmd) != null) {
-                Process process = Runtime.getRuntime().exec(parts);
+                Process process = Runtime.getRuntime().exec(parts.toArray(new String[0]));
                 process.getInputStream().transferTo(System.out);
             } else {
 
-                System.out.println(parts[0] + ": command not found");
+                System.out.println(cmd + ": command not found");
 
             }
         }
@@ -97,5 +99,32 @@ public class Main {
 
         return null;
     }
+
+    public static List<String> parseCommands(String input){
+        List<String> tokens = new ArrayList<>();
+
+        boolean isSingleQuote= false;
+        StringBuilder current= new StringBuilder();
+
+        for(char c:input.toCharArray()){
+            if(c=='\''){
+                isSingleQuote =!isSingleQuote;
+            }
+            else if(c==' ' && !isSingleQuote){
+                if(current.length()>0){
+                    tokens.add(current.toString());
+                    current.setLength(0);
+                }
+            }
+            else{
+                current.append(c);
+            }
+        }
+        if(current.length()>0){
+            tokens.add(current.toString());
+        }
+        return tokens;
+    }
+
 
 }
