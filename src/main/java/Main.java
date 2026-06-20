@@ -1,6 +1,3 @@
-import java.util.ArrayList;
-import java.util.Scanner;
-
 import javax.sound.sampled.SourceDataLine;
 import java.io.FileWriter;
 import java.io.FileOutputStream;
@@ -38,14 +35,13 @@ public class Main {
                 stdoutRedirect = true;
                 outputFile = parts.get(idx + 1);
                 parts = new ArrayList<>(parts.subList(0, idx));
-            }
-            else{
-                idx=parts.indexOf("2>");
-                if(idx!=-1){
-                    stderrRedirect=true;
-                    outputFile=parts.get(idx+1);
+            } else {
+                idx = parts.indexOf("2>");
+                if (idx != -1) {
+                    stderrRedirect = true;
+                    outputFile = parts.get(idx + 1);
                     parts = new ArrayList<>(parts.subList(0, idx));
-                    
+
                 }
             }
             String cmd = parts.get(0);
@@ -62,6 +58,10 @@ public class Main {
                     FileWriter fw = new FileWriter(outputFile);
                     fw.write(rem + '\n');
                     fw.close();
+                } else if (stderrRedirect) {
+                    FileWriter fw = new FileWriter(outputFile);
+                    fw.close();
+                    System.out.println(rem);
                 } else
                     System.out.println(rem);
             } else if (cmd.equals("pwd")) {
@@ -89,8 +89,7 @@ public class Main {
                     process.getInputStream().transferTo(fos);
                     process.getErrorStream().transferTo(System.err);
                     fos.close();
-                }
-                else if(stderrRedirect){
+                } else if (stderrRedirect) {
                     FileOutputStream fos = new FileOutputStream(outputFile);
                     process.getInputStream().transferTo(System.out);
                     process.getErrorStream().transferTo(fos);
