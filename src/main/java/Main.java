@@ -33,7 +33,7 @@ public class Main {
             if (idx == -1) {
                 idx = parts.indexOf("1>");
             }
-            if (idx != 1) {
+            if (idx != -1) {
                 redirect = true;
                 outputFile = parts.get(idx + 1);
                 parts = new ArrayList<>(parts.subList(0, idx));
