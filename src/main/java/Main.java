@@ -23,25 +23,39 @@ public class Main {
             boolean stdoutRedirect = false;
             boolean stderrRedirect = false;
             String outputFile = null;
+            boolean appendStdout = false;
 
-            int idx = parts.indexOf(">");
+            int idx = parts.indexOf(">>");
 
             if (parts.isEmpty())
                 continue;
+
             if (idx == -1) {
-                idx = parts.indexOf("1>");
+                idx = parts.indexOf("1>>");
             }
+
             if (idx != -1) {
-                stdoutRedirect = true;
+                appendStdout = true;
                 outputFile = parts.get(idx + 1);
                 parts = new ArrayList<>(parts.subList(0, idx));
             } else {
-                idx = parts.indexOf("2>");
+                idx = parts.indexOf(">");
+
+                if (idx == -1) {
+                    idx = parts.indexOf("1>");
+                }
+
                 if (idx != -1) {
-                    stderrRedirect = true;
+                    stdoutRedirect = true;
                     outputFile = parts.get(idx + 1);
                     parts = new ArrayList<>(parts.subList(0, idx));
-
+                } else {
+                    idx = parts.indexOf("2>");
+                    if (idx != -1) {
+                        stderrRedirect = true;
+                        outputFile = parts.get(idx + 1);
+                        parts = new ArrayList<>(parts.subList(0, idx));
+                    }
                 }
             }
             String cmd = parts.get(0);
@@ -54,7 +68,11 @@ public class Main {
             } else if (cmd.equals("type")) {
                 System.out.println(type(rem));
             } else if (cmd.equals("echo")) {
-                if (stdoutRedirect) {
+                if (appendStdout) {
+                    FileWriter fw = new FileWriter(outputFile, true);
+                    fw.write(rem + '\n');
+                    fw.close();
+                } else if (stdoutRedirect) {
                     FileWriter fw = new FileWriter(outputFile);
                     fw.write(rem + '\n');
                     fw.close();
@@ -84,7 +102,12 @@ public class Main {
                 }
             } else if (getExecutable(cmd) != null) {
                 Process process = Runtime.getRuntime().exec(parts.toArray(new String[0]));
-                if (stdoutRedirect) {
+                if (appendStdout) {
+                    FileOutputStream fos = new FileOutputStream(outputFile, true);
+                    process.getInputStream().transferTo(fos);
+                    process.getErrorStream().transferTo(System.err);
+                    fos.close();
+                } else if (stdoutRedirect) {
                     FileOutputStream fos = new FileOutputStream(outputFile);
                     process.getInputStream().transferTo(fos);
                     process.getErrorStream().transferTo(System.err);
