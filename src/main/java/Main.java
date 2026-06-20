@@ -31,7 +31,7 @@ public class Main {
                 break;
             }
             else if(cmd.equals("jobs")){
-                System.out.println("$ "+rem);
+                
             }
              else if (cmd.equals("type")) {
                 System.out.println(type(rem));
