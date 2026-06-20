@@ -114,7 +114,7 @@ public class Main {
             else if(c=='"' && !isSingleQuote){
                 isDoubleQuote=!isDoubleQuote;
             }
-            else if(c==' ' && !isSingleQuote && isDoubleQuote){
+            else if(c==' ' && !isSingleQuote && !isDoubleQuote){
                 if(current.length()>0){
                     tokens.add(current.toString());
                     current.setLength(0);
