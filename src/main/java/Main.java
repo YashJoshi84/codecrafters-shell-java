@@ -2,7 +2,8 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 import javax.sound.sampled.SourceDataLine;
-
+import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.BufferedReader;
 import java.io.File;
 import java.util.*;
@@ -14,44 +15,58 @@ public class Main {
         Scanner sc = new Scanner(System.in);
         String path = System.getenv("PATH");
         String[] pathDirs = path.split(":");
-        String home=System.getenv("HOME");
+        String home = System.getenv("HOME");
 
         File currentDir = new File(System.getProperty("user.dir"));
         while (true) {
             System.out.print("$ ");
             String input = sc.nextLine();
+            List<String> parts = parseCommands(input);
 
-            List<String> parts=parseCommands(input);
+            boolean redirect = false;
+            String outputFile = null;
 
-            if(parts.isEmpty()) continue;
-            String cmd=parts.get(0);
-            String rem= parts.size()>1 ? String.join(" ", parts.subList(1, parts.size())) : "";
+            int idx = parts.indexOf(">");
+
+            if (parts.isEmpty())
+                continue;
+            if (idx == -1) {
+                idx = parts.indexOf("1>");
+            }
+            if (idx != 1) {
+                redirect = true;
+                outputFile = parts.get(idx + 1);
+                parts = new ArrayList<>(parts.subList(0, idx));
+            }
+            String cmd = parts.get(0);
+            String rem = parts.size() > 1 ? String.join(" ", parts.subList(1, parts.size())) : "";
 
             if (cmd.equals("exit")) {
                 break;
-            }
-            else if(cmd.equals("jobs")){
-                
-            }
-             else if (cmd.equals("type")) {
+            } else if (cmd.equals("jobs")) {
+
+            } else if (cmd.equals("type")) {
                 System.out.println(type(rem));
             } else if (cmd.equals("echo")) {
-                System.out.println(rem);
+                if (redirect) {
+                    FileWriter fw = new FileWriter(outputFile);
+                    fw.write(rem + '\n');
+                    fw.close();
+                } else
+                    System.out.println(rem);
             } else if (cmd.equals("pwd")) {
                 System.out.println(currentDir.getAbsolutePath());
             } else if (cmd.equals("cd")) {
                 File newDir;
-                if(rem.startsWith("/")){
+                if (rem.startsWith("/")) {
                     newDir = new File(rem);
 
+                } else if (rem.startsWith("~")) {
+                    newDir = new File(home);
+                } else {
+                    newDir = new File(currentDir, rem);
                 }
-                else if(rem.startsWith("~")){
-                    newDir=new File(home);
-                }
-                else{
-                    newDir=new File(currentDir,rem);
-                }
-                newDir=newDir.getCanonicalFile();
+                newDir = newDir.getCanonicalFile();
                 if (newDir.exists() && newDir.isDirectory()) {
                     currentDir = newDir;
                 } else {
@@ -59,7 +74,14 @@ public class Main {
                 }
             } else if (getExecutable(cmd) != null) {
                 Process process = Runtime.getRuntime().exec(parts.toArray(new String[0]));
-                process.getInputStream().transferTo(System.out);
+                if (redirect) {
+                    FileOutputStream fos = new FileOutputStream(outputFile);
+                    process.getInputStream().transferTo(fos);
+                    process.getErrorStream().transferTo(System.err);
+                } else {
+                    process.getInputStream().transferTo(System.out);
+                    process.getErrorStream().transferTo(System.err);
+                }
             } else {
 
                 System.out.println(cmd + ": command not found");
@@ -71,7 +93,7 @@ public class Main {
     }
 
     public static String type(String cmd) {
-        String[] commands = { "exit", "echo", "type", "pwd","cd","jobs" };
+        String[] commands = { "exit", "echo", "type", "pwd", "cd", "jobs" };
         String path = System.getenv("PATH");
         String[] pathDirs = path.split(":");
 
@@ -104,56 +126,50 @@ public class Main {
         return null;
     }
 
-    public static List<String> parseCommands(String input){
+    public static List<String> parseCommands(String input) {
         List<String> tokens = new ArrayList<>();
 
-        boolean isSingleQuote= false;
-        boolean isDoubleQuote= false;
-        StringBuilder current= new StringBuilder();
+        boolean isSingleQuote = false;
+        boolean isDoubleQuote = false;
+        StringBuilder current = new StringBuilder();
 
-        for(int i=0;i<input.length();i++){
-            char c=input.charAt(i);
-            if(c=='\\' && isDoubleQuote){
-                if(i+1<input.length()){
-                    char next=input.charAt(i+1);
-                    if(next=='"'||next=='\\'){
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            if (c == '\\' && isDoubleQuote) {
+                if (i + 1 < input.length()) {
+                    char next = input.charAt(i + 1);
+                    if (next == '"' || next == '\\') {
                         current.append(next);
                         i++;
-                    }
-                    else{
+                    } else {
                         current.append('\\');
                     }
                     continue;
                 }
             }
-            if(c=='\\' && !isSingleQuote && !isDoubleQuote){
-                if(i+1<input.length()){
-                    current.append(input.charAt(i+1));
+            if (c == '\\' && !isSingleQuote && !isDoubleQuote) {
+                if (i + 1 < input.length()) {
+                    current.append(input.charAt(i + 1));
                     i++;
                 }
                 continue;
-            }
-            else if(c=='\'' && !isDoubleQuote){
-                isSingleQuote =!isSingleQuote;
-            }
-            else if(c=='"' && !isSingleQuote){
-                isDoubleQuote=!isDoubleQuote;
-            }
-            else if(c==' ' && !isSingleQuote && !isDoubleQuote){
-                if(current.length()>0){
+            } else if (c == '\'' && !isDoubleQuote) {
+                isSingleQuote = !isSingleQuote;
+            } else if (c == '"' && !isSingleQuote) {
+                isDoubleQuote = !isDoubleQuote;
+            } else if (c == ' ' && !isSingleQuote && !isDoubleQuote) {
+                if (current.length() > 0) {
                     tokens.add(current.toString());
                     current.setLength(0);
                 }
-            }
-            else{
+            } else {
                 current.append(c);
             }
         }
-        if(current.length()>0){
+        if (current.length() > 0) {
             tokens.add(current.toString());
         }
         return tokens;
     }
-
 
 }
