@@ -107,7 +107,14 @@ public class Main {
         boolean isDoubleQuote= false;
         StringBuilder current= new StringBuilder();
 
-        for(char c:input.toCharArray()){
+        for(int i=0;i<input.length();i++){
+            char c=input.charAt(i);
+            if(c=='\\' && !isSingleQuote && !isDoubleQuote){
+                if(i+1<input.length()){
+                    current.append(input.charAt(i+1));
+                    i++;
+                }
+            }
             if(c=='\'' && !isDoubleQuote){
                 isSingleQuote =!isSingleQuote;
             }
