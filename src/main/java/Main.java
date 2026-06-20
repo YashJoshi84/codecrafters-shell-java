@@ -114,8 +114,9 @@ public class Main {
                     current.append(input.charAt(i+1));
                     i++;
                 }
+                continue;
             }
-            if(c=='\'' && !isDoubleQuote){
+            else if(c=='\'' && !isDoubleQuote){
                 isSingleQuote =!isSingleQuote;
             }
             else if(c=='"' && !isSingleQuote){
