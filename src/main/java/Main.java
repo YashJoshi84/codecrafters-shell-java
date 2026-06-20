@@ -23,7 +23,8 @@ public class Main {
             String input = sc.nextLine();
             List<String> parts = parseCommands(input);
 
-            boolean redirect = false;
+            boolean stdoutRedirect = false;
+            boolean stderrRedirect = false;
             String outputFile = null;
 
             int idx = parts.indexOf(">");
@@ -34,9 +35,18 @@ public class Main {
                 idx = parts.indexOf("1>");
             }
             if (idx != -1) {
-                redirect = true;
+                stdoutRedirect = true;
                 outputFile = parts.get(idx + 1);
                 parts = new ArrayList<>(parts.subList(0, idx));
+            }
+            else{
+                idx=parts.indexOf("2>");
+                if(idx!=-1){
+                    stderrRedirect=true;
+                    outputFile=parts.get(idx+1);
+                    parts = new ArrayList<>(parts.subList(0, idx));
+                    
+                }
             }
             String cmd = parts.get(0);
             String rem = parts.size() > 1 ? String.join(" ", parts.subList(1, parts.size())) : "";
@@ -48,7 +58,7 @@ public class Main {
             } else if (cmd.equals("type")) {
                 System.out.println(type(rem));
             } else if (cmd.equals("echo")) {
-                if (redirect) {
+                if (stdoutRedirect) {
                     FileWriter fw = new FileWriter(outputFile);
                     fw.write(rem + '\n');
                     fw.close();
@@ -74,10 +84,17 @@ public class Main {
                 }
             } else if (getExecutable(cmd) != null) {
                 Process process = Runtime.getRuntime().exec(parts.toArray(new String[0]));
-                if (redirect) {
+                if (stdoutRedirect) {
                     FileOutputStream fos = new FileOutputStream(outputFile);
                     process.getInputStream().transferTo(fos);
                     process.getErrorStream().transferTo(System.err);
+                    fos.close();
+                }
+                else if(stderrRedirect){
+                    FileOutputStream fos = new FileOutputStream(outputFile);
+                    process.getInputStream().transferTo(System.out);
+                    process.getErrorStream().transferTo(fos);
+                    fos.close();
                 } else {
                     process.getInputStream().transferTo(System.out);
                     process.getErrorStream().transferTo(System.err);
