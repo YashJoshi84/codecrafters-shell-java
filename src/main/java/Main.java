@@ -104,13 +104,17 @@ public class Main {
         List<String> tokens = new ArrayList<>();
 
         boolean isSingleQuote= false;
+        boolean isDoubleQuote= false;
         StringBuilder current= new StringBuilder();
 
         for(char c:input.toCharArray()){
-            if(c=='\''){
+            if(c=='\'' && !isDoubleQuote){
                 isSingleQuote =!isSingleQuote;
             }
-            else if(c==' ' && !isSingleQuote){
+            else if(c=='"' && !isSingleQuote){
+                isDoubleQuote=!isDoubleQuote;
+            }
+            else if(c==' ' && !isSingleQuote && isDoubleQuote){
                 if(current.length()>0){
                     tokens.add(current.toString());
                     current.setLength(0);
