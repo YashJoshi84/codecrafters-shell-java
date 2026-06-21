@@ -204,8 +204,19 @@ public class Main {
                 if (background) {
                     process = new ProcessBuilder(parts).inheritIO().start();
 
+                    int jobNumber;
+                    if (jobsList.isEmpty()) {
+                        jobNumber = 1;
+                    } else {
+                        int maxJob = 0;
+                        for (Job j : jobsList) {
+                            maxJob = Math.max(maxJob, j.jobNumber);
+                        }
+                        jobNumber = maxJob + 1;
+                    }
+
                     Job job = new Job(
-                            nextJobNumber++,
+                            jobNumber,
                             process.pid(),
                             String.join(" ", parts),
                             process);
