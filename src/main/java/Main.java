@@ -259,6 +259,7 @@ public class Main {
             if (commands[i].equals(cmd)) {
                 return cmd + " is a shell builtin";
             }
+                        reapCompletedJobs();
         }
         for (int i = 0; i < pathDirs.length; i++) {
             File file = new File(pathDirs[i], cmd);
