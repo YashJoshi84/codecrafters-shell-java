@@ -120,24 +120,54 @@ public class Main {
             String rem = parts.size() > 1 ? String.join(" ", parts.subList(1, parts.size())) : "";
 
             if (parts.contains("|")) {
-                int pipeIndex = parts.indexOf("|");
+    int pipeIndex = parts.indexOf("|");
 
-                List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
-                List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
+    List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
+    List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
 
-                List<Process> pipeline = ProcessBuilder.startPipeline(List.of(
-                        new ProcessBuilder(left),
-                        new ProcessBuilder(right)
-                ));
+    String leftCmd = left.get(0);
+    String rightCmd = right.get(0);
 
-                Process last = pipeline.get(pipeline.size() - 1);
+    if (leftCmd.equals("echo")) {
 
-                last.getInputStream().transferTo(System.out);
-                last.getErrorStream().transferTo(System.err);
+        String inputForRight =
+                String.join(" ", left.subList(1, left.size())) + "\n";
 
-                last.waitFor();
-                continue;
-            }
+        Process process = new ProcessBuilder(right).start();
+
+        process.getOutputStream().write(inputForRight.getBytes());
+        process.getOutputStream().close();
+
+        process.getInputStream().transferTo(System.out);
+        process.getErrorStream().transferTo(System.err);
+
+        process.waitFor();
+        continue;
+    }
+
+    if (rightCmd.equals("type")) {
+
+        String result = type(
+                right.size() > 1 ? right.get(1) : ""
+        );
+
+        System.out.println(result);
+        continue;
+    }
+
+    List<Process> pipeline = ProcessBuilder.startPipeline(List.of(
+            new ProcessBuilder(left),
+            new ProcessBuilder(right)
+    ));
+
+    Process last = pipeline.get(pipeline.size() - 1);
+
+    last.getInputStream().transferTo(System.out);
+    last.getErrorStream().transferTo(System.err);
+
+    last.waitFor();
+    continue;
+}
 
             if (cmd.equals("exit")) {
                 break;
