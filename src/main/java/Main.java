@@ -26,48 +26,33 @@ public class Main {
     static int nextJobNumber = 1;
 
     public static void reapCompletedJobs() {
+        List<Job> completedJobs = new ArrayList<>();
 
-    List<Job> completedJobs = new ArrayList<>();
+        for (int i = 0; i < jobsList.size(); i++) {
+            Job job = jobsList.get(i);
 
-    for (Job job : jobsList) {
-        if (!job.process.isAlive()) {
-            completedJobs.add(job);
-        }
-    }
+            if (!job.process.isAlive()) {
+                String marker = " ";
 
-    if (completedJobs.isEmpty()) {
-        return;
-    }
+                if (i == jobsList.size() - 1) {
+                    marker = "+";
+                } else if (i == jobsList.size() - 2) {
+                    marker = "-";
+                }
 
-    for (Job job : completedJobs) {
+                System.out.printf(
+                        "[%d]%s Done                    %s%n",
+                        job.jobNumber,
+                        marker,
+                        job.command
+                );
 
-        String marker = " ";
-
-        int higherJobs = 0;
-
-        for (Job other : jobsList) {
-            if (!completedJobs.contains(other)
-                    && other.jobNumber > job.jobNumber) {
-                higherJobs++;
+                completedJobs.add(job);
             }
         }
 
-        if (higherJobs == 0) {
-            marker = "+";
-        } else if (higherJobs == 1) {
-            marker = "-";
-        }
-
-        System.out.printf(
-                "[%d]%s Done                    %s%n",
-                job.jobNumber,
-                marker,
-                job.command
-        );
+        jobsList.removeAll(completedJobs);
     }
-
-    jobsList.removeAll(completedJobs);
-}
 
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
@@ -138,28 +123,44 @@ public class Main {
                 break;
             } else if (cmd.equals("jobs")) {
 
-                reapCompletedJobs();
+    List<Job> completedJobs = new ArrayList<>();
 
-                for (int i = 0; i < jobsList.size(); i++) {
+    for (int i = 0; i < jobsList.size(); i++) {
 
-                    Job job = jobsList.get(i);
+        Job job = jobsList.get(i);
 
-                    String marker = " ";
+        String marker = " ";
 
-                    if (i == jobsList.size() - 1) {
-                        marker = "+";
-                    } else if (i == jobsList.size() - 2) {
-                        marker = "-";
-                    }
+        if (i == jobsList.size() - 1) {
+            marker = "+";
+        } else if (i == jobsList.size() - 2) {
+            marker = "-";
+        }
 
-                    System.out.printf(
-                            "[%d]%s Running                 %s &%n",
-                            job.jobNumber,
-                            marker,
-                            job.command
-                    );
-                }
-            } else if (cmd.equals("type")) {
+        if (job.process.isAlive()) {
+
+            System.out.printf(
+                    "[%d]%s Running                 %s &%n",
+                    job.jobNumber,
+                    marker,
+                    job.command
+            );
+
+        } else {
+
+            System.out.printf(
+                    "[%d]%s Done                    %s%n",
+                    job.jobNumber,
+                    marker,
+                    job.command
+            );
+
+            completedJobs.add(job);
+        }
+    }
+
+    jobsList.removeAll(completedJobs);
+} else if (cmd.equals("type")) {
                 System.out.println(type(rem));
             } else if (cmd.equals("echo")) {
                 if (appendStderr) {
