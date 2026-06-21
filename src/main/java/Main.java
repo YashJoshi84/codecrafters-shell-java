@@ -26,33 +26,36 @@ public class Main {
     static int nextJobNumber = 1;
 
     public static void reapCompletedJobs() {
-        List<Job> completedJobs = new ArrayList<>();
+    List<Job> completedJobs = new ArrayList<>();
 
-        for (int i = 0; i < jobsList.size(); i++) {
-            Job job = jobsList.get(i);
+    for (int i = 0; i < jobsList.size(); i++) {
+        Job job = jobsList.get(i);
 
-            if (!job.process.isAlive()) {
-                String marker = " ";
-
-                if (i == jobsList.size() - 1) {
-                    marker = "+";
-                } else if (i == jobsList.size() - 2) {
-                    marker = "-";
-                }
-
-                System.out.printf(
-                        "[%d]%s Done                    %s%n",
-                        job.jobNumber,
-                        marker,
-                        job.command
-                );
-
-                completedJobs.add(job);
-            }
+        try {
+            job.process.exitValue(); // process finished
+        } catch (IllegalThreadStateException e) {
+            continue; // still running
         }
 
-        jobsList.removeAll(completedJobs);
+        String marker = " ";
+
+        if (i == jobsList.size() - 1) {
+            marker = "+";
+        } else if (i == jobsList.size() - 2) {
+            marker = "-";
+        }
+
+        System.out.printf(
+                "[%d]%s Done                    %s%n",
+                job.jobNumber,
+                marker,
+                job.command);
+
+        completedJobs.add(job);
     }
+
+    jobsList.removeAll(completedJobs);
+}
 
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
@@ -120,97 +123,92 @@ public class Main {
             String rem = parts.size() > 1 ? String.join(" ", parts.subList(1, parts.size())) : "";
 
             if (parts.contains("|")) {
-    int pipeIndex = parts.indexOf("|");
+                int pipeIndex = parts.indexOf("|");
 
-    List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
-    List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
+                List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
+                List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
 
-    String leftCmd = left.get(0);
-    String rightCmd = right.get(0);
+                String leftCmd = left.get(0);
+                String rightCmd = right.get(0);
 
-    if (leftCmd.equals("echo")) {
+                if (leftCmd.equals("echo")) {
 
-        String inputForRight =
-                String.join(" ", left.subList(1, left.size())) + "\n";
+                    String inputForRight = String.join(" ", left.subList(1, left.size())) + "\n";
 
-        Process process = new ProcessBuilder(right).start();
+                    Process process = new ProcessBuilder(right).start();
 
-        process.getOutputStream().write(inputForRight.getBytes());
-        process.getOutputStream().close();
+                    process.getOutputStream().write(inputForRight.getBytes());
+                    process.getOutputStream().close();
 
-        process.getInputStream().transferTo(System.out);
-        process.getErrorStream().transferTo(System.err);
+                    process.getInputStream().transferTo(System.out);
+                    process.getErrorStream().transferTo(System.err);
 
-        process.waitFor();
-        continue;
-    }
+                    process.waitFor();
+                    continue;
+                }
 
-    if (rightCmd.equals("type")) {
+                if (rightCmd.equals("type")) {
 
-        String result = type(
-                right.size() > 1 ? right.get(1) : ""
-        );
+                    String result = type(
+                            right.size() > 1 ? right.get(1) : "");
 
-        System.out.println(result);
-        continue;
-    }
+                    System.out.println(result);
+                    continue;
+                }
 
-    List<Process> pipeline = ProcessBuilder.startPipeline(List.of(
-            new ProcessBuilder(left),
-            new ProcessBuilder(right)
-    ));
+                List<Process> pipeline = ProcessBuilder.startPipeline(List.of(
+                        new ProcessBuilder(left),
+                        new ProcessBuilder(right)));
 
-    Process last = pipeline.get(pipeline.size() - 1);
+                Process last = pipeline.get(pipeline.size() - 1);
 
-    last.getInputStream().transferTo(System.out);
-    last.getErrorStream().transferTo(System.err);
+                last.getInputStream().transferTo(System.out);
+                last.getErrorStream().transferTo(System.err);
 
-    last.waitFor();
-    continue;
-}
+                last.waitFor();
+                continue;
+            }
 
             if (cmd.equals("exit")) {
                 break;
             } else if (cmd.equals("jobs")) {
 
-    List<Job> completedJobs = new ArrayList<>();
+                List<Job> completedJobs = new ArrayList<>();
 
-    for (int i = 0; i < jobsList.size(); i++) {
+                for (int i = 0; i < jobsList.size(); i++) {
 
-        Job job = jobsList.get(i);
+                    Job job = jobsList.get(i);
 
-        String marker = " ";
+                    String marker = " ";
 
-        if (i == jobsList.size() - 1) {
-            marker = "+";
-        } else if (i == jobsList.size() - 2) {
-            marker = "-";
-        }
+                    if (i == jobsList.size() - 1) {
+                        marker = "+";
+                    } else if (i == jobsList.size() - 2) {
+                        marker = "-";
+                    }
 
-        if (job.process.isAlive()) {
+                    if (job.process.isAlive()) {
 
-            System.out.printf(
-                    "[%d]%s Running                 %s &%n",
-                    job.jobNumber,
-                    marker,
-                    job.command
-            );
+                        System.out.printf(
+                                "[%d]%s Running                 %s &%n",
+                                job.jobNumber,
+                                marker,
+                                job.command);
 
-        } else {
+                    } else {
 
-            System.out.printf(
-                    "[%d]%s Done                    %s%n",
-                    job.jobNumber,
-                    marker,
-                    job.command
-            );
+                        System.out.printf(
+                                "[%d]%s Done                    %s%n",
+                                job.jobNumber,
+                                marker,
+                                job.command);
 
-            completedJobs.add(job);
-        }
-    }
+                        completedJobs.add(job);
+                    }
+                }
 
-    jobsList.removeAll(completedJobs);
-} else if (cmd.equals("type")) {
+                jobsList.removeAll(completedJobs);
+            } else if (cmd.equals("type")) {
                 System.out.println(type(rem));
             } else if (cmd.equals("echo")) {
                 if (appendStderr) {
@@ -320,7 +318,7 @@ public class Main {
             if (commands[i].equals(cmd)) {
                 return cmd + " is a shell builtin";
             }
-                        reapCompletedJobs();
+            reapCompletedJobs();
         }
         for (int i = 0; i < pathDirs.length; i++) {
             File file = new File(pathDirs[i], cmd);
