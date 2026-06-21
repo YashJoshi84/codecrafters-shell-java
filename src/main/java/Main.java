@@ -115,11 +115,13 @@ public class Main {
                     System.out.println("cd: " + rem + ": No such file or directory");
                 }
             } else if (getExecutable(cmd) != null) {
-                Process process = new ProcessBuilder(parts).start();
+                Process process;
                 if (background){
+                     process = new ProcessBuilder(parts).inheritIO().start();
                     System.out.println("[1] "+process.pid());
                     continue;
                 }
+                process = new ProcessBuilder(parts).start();
                 if (appendStderr) {
                     FileOutputStream fos = new FileOutputStream(outputFile, true);
                     process.getInputStream().transferTo(System.out);
