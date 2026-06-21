@@ -123,51 +123,71 @@ public class Main {
             String rem = parts.size() > 1 ? String.join(" ", parts.subList(1, parts.size())) : "";
 
             if (parts.contains("|")) {
-                int pipeIndex = parts.indexOf("|");
 
-                List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
-                List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
+    List<List<String>> commands = new ArrayList<>();
+    List<String> current = new ArrayList<>();
 
-                String leftCmd = left.get(0);
-                String rightCmd = right.get(0);
+    for (String token : parts) {
+        if (token.equals("|")) {
+            commands.add(current);
+            current = new ArrayList<>();
+        } else {
+            current.add(token);
+        }
+    }
 
-                if (leftCmd.equals("echo")) {
+    commands.add(current);
 
-                    String inputForRight = String.join(" ", left.subList(1, left.size())) + "\n";
+    if (commands.size() == 2) {
+        List<String> left = commands.get(0);
+        List<String> right = commands.get(1);
 
-                    Process process = new ProcessBuilder(right).start();
+        String leftCmd = left.get(0);
+        String rightCmd = right.get(0);
 
-                    process.getOutputStream().write(inputForRight.getBytes());
-                    process.getOutputStream().close();
+        if (leftCmd.equals("echo")) {
 
-                    process.getInputStream().transferTo(System.out);
-                    process.getErrorStream().transferTo(System.err);
+            String inputForRight =
+                    String.join(" ", left.subList(1, left.size())) + "\n";
 
-                    process.waitFor();
-                    continue;
-                }
+            Process process = new ProcessBuilder(right).start();
 
-                if (rightCmd.equals("type")) {
+            process.getOutputStream().write(inputForRight.getBytes());
+            process.getOutputStream().close();
 
-                    String result = type(
-                            right.size() > 1 ? right.get(1) : "");
+            process.getInputStream().transferTo(System.out);
+            process.getErrorStream().transferTo(System.err);
 
-                    System.out.println(result);
-                    continue;
-                }
+            process.waitFor();
+            continue;
+        }
 
-                List<Process> pipeline = ProcessBuilder.startPipeline(List.of(
-                        new ProcessBuilder(left),
-                        new ProcessBuilder(right)));
+        if (rightCmd.equals("type")) {
 
-                Process last = pipeline.get(pipeline.size() - 1);
+            String result =
+                    type(right.size() > 1 ? right.get(1) : "");
 
-                last.getInputStream().transferTo(System.out);
-                last.getErrorStream().transferTo(System.err);
+            System.out.println(result);
+            continue;
+        }
+    }
 
-                last.waitFor();
-                continue;
-            }
+    List<ProcessBuilder> builders = new ArrayList<>();
+
+    for (List<String> command : commands) {
+        builders.add(new ProcessBuilder(command));
+    }
+
+    List<Process> pipeline = ProcessBuilder.startPipeline(builders);
+
+    Process last = pipeline.get(pipeline.size() - 1);
+
+    last.getInputStream().transferTo(System.out);
+    last.getErrorStream().transferTo(System.err);
+
+    last.waitFor();
+    continue;
+}
 
             if (cmd.equals("exit")) {
                 break;
