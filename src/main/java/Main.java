@@ -22,6 +22,7 @@ public class Main {
 
     static List<Job> jobsList = new ArrayList<>();
     static int nextJobNumber = 1;
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String path = System.getenv("PATH");
@@ -43,12 +44,13 @@ public class Main {
 
             if (parts.isEmpty())
                 continue;
-            if(parts.get(parts.size()-1).equals("&")){
-                background=true;
-                parts.remove(parts.size()-1);
+            if (parts.get(parts.size() - 1).equals("&")) {
+                background = true;
+                parts.remove(parts.size() - 1);
             }
             int idx = parts.indexOf(">>");
-            if (idx == -1) idx = parts.indexOf("1>>");
+            if (idx == -1)
+                idx = parts.indexOf("1>>");
 
             if (idx != -1) {
                 appendStdout = true;
@@ -88,10 +90,32 @@ public class Main {
             if (cmd.equals("exit")) {
                 break;
             } else if (cmd.equals("jobs")) {
-                for (Job job : jobsList) {
-                    System.out.printf("[%d]+ Running                 %s &%n",
-                            job.jobNumber,
-                            job.command);
+                for (int i = 0; i < jobsList.size(); i++) {
+
+                    String marker = " ";
+
+                    if (i == jobsList.size() - 1) {
+
+                        marker = "+";
+
+                    } else if (i == jobsList.size() - 2) {
+
+                        marker = "-";
+
+                    }
+
+                    System.out.printf(
+
+                            "[%d]%s Running                 %s &%n",
+
+                            jobsList.get(i).jobNumber,
+
+                            marker,
+
+                            jobsList.get(i).command
+
+                    );
+
                 }
             } else if (cmd.equals("type")) {
                 System.out.println(type(rem));
@@ -134,14 +158,13 @@ public class Main {
                 }
             } else if (getExecutable(cmd) != null) {
                 Process process;
-                if (background){
+                if (background) {
                     process = new ProcessBuilder(parts).inheritIO().start();
 
                     Job job = new Job(
                             nextJobNumber++,
                             process.pid(),
-                            String.join(" ", parts)
-                    );
+                            String.join(" ", parts));
                     jobsList.add(job);
 
                     System.out.println("[" + job.jobNumber + "] " + process.pid());
