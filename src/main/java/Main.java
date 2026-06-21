@@ -117,7 +117,7 @@ public class Main {
             } else if (getExecutable(cmd) != null) {
                 Process process = new ProcessBuilder(parts).start();
                 if (background){
-                    System.out.println("[1]"+process.pid());
+                    System.out.println("[1] "+process.pid());
                     continue;
                 }
                 if (appendStderr) {
