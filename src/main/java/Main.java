@@ -12,11 +12,13 @@ public class Main {
         int jobNumber;
         long pid;
         String command;
+        Process process;
 
-        Job(int jobNumber, long pid, String command) {
+        Job(int jobNumber, long pid, String command, Process process) {
             this.jobNumber = jobNumber;
             this.pid = pid;
             this.command = command;
+            this.process = process;
         }
     }
 
@@ -90,33 +92,40 @@ public class Main {
             if (cmd.equals("exit")) {
                 break;
             } else if (cmd.equals("jobs")) {
+
+                List<Job> completedJobs = new ArrayList<>();
+
                 for (int i = 0; i < jobsList.size(); i++) {
+
+                    Job job = jobsList.get(i);
 
                     String marker = " ";
 
                     if (i == jobsList.size() - 1) {
-
                         marker = "+";
-
                     } else if (i == jobsList.size() - 2) {
-
                         marker = "-";
-
                     }
 
-                    System.out.printf(
-
-                            "[%d]%s Running                 %s &%n",
-
-                            jobsList.get(i).jobNumber,
-
-                            marker,
-
-                            jobsList.get(i).command
-
-                    );
-
+                    if (job.process.isAlive()) {
+                        System.out.printf(
+                                "[%d]%s Running                 %s &%n",
+                                job.jobNumber,
+                                marker,
+                                job.command
+                        );
+                    } else {
+                        System.out.printf(
+                                "[%d]%s Done                    %s%n",
+                                job.jobNumber,
+                                marker,
+                                job.command
+                        );
+                        completedJobs.add(job);
+                    }
                 }
+
+                jobsList.removeAll(completedJobs);
             } else if (cmd.equals("type")) {
                 System.out.println(type(rem));
             } else if (cmd.equals("echo")) {
@@ -164,7 +173,8 @@ public class Main {
                     Job job = new Job(
                             nextJobNumber++,
                             process.pid(),
-                            String.join(" ", parts));
+                            String.join(" ", parts),
+                            process);
                     jobsList.add(job);
 
                     System.out.println("[" + job.jobNumber + "] " + process.pid());
