@@ -119,6 +119,27 @@ public class Main {
             String cmd = parts.get(0);
             String rem = parts.size() > 1 ? String.join(" ", parts.subList(1, parts.size())) : "";
 
+            if (parts.contains("|")) {
+                int pipeIndex = parts.indexOf("|");
+
+                List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
+                List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
+
+                Process p1 = new ProcessBuilder(left).start();
+                Process p2 = new ProcessBuilder(right).start();
+
+                p1.getInputStream().transferTo(p2.getOutputStream());
+                p2.getOutputStream().close();
+
+                p2.getInputStream().transferTo(System.out);
+                p2.getErrorStream().transferTo(System.err);
+
+                p1.waitFor();
+                p2.waitFor();
+
+                continue;
+            }
+
             if (cmd.equals("exit")) {
                 break;
             } else if (cmd.equals("jobs")) {
