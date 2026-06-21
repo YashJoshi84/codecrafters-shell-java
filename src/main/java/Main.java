@@ -155,6 +155,9 @@ public class Main {
                 errThread.start();
 
                 p2.waitFor();
+                pipeThread.join();
+                outThread.join();
+                errThread.join();
 
                 continue;
             }
