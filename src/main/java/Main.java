@@ -65,9 +65,9 @@ public class Main {
 
         File currentDir = new File(System.getProperty("user.dir"));
         while (true) {
+            reapCompletedJobs();
             System.out.print("$ ");
             String input = sc.nextLine();
-            reapCompletedJobs();
             List<String> parts = parseCommands(input);
 
             boolean stdoutRedirect = false;
