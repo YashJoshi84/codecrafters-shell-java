@@ -125,40 +125,17 @@ public class Main {
                 List<String> left = new ArrayList<>(parts.subList(0, pipeIndex));
                 List<String> right = new ArrayList<>(parts.subList(pipeIndex + 1, parts.size()));
 
-                Process p1 = new ProcessBuilder(left).start();
-                Process p2 = new ProcessBuilder(right).start();
+                List<Process> pipeline = ProcessBuilder.startPipeline(List.of(
+                        new ProcessBuilder(left),
+                        new ProcessBuilder(right)
+                ));
 
-                Thread pipeThread = new Thread(() -> {
-                    try {
-                        p1.getInputStream().transferTo(p2.getOutputStream());
-                        p2.getOutputStream().close();
-                    } catch (Exception ignored) {
-                    }
-                });
+                Process last = pipeline.get(pipeline.size() - 1);
 
-                Thread outThread = new Thread(() -> {
-                    try {
-                        p2.getInputStream().transferTo(System.out);
-                    } catch (Exception ignored) {
-                    }
-                });
+                last.getInputStream().transferTo(System.out);
+                last.getErrorStream().transferTo(System.err);
 
-                Thread errThread = new Thread(() -> {
-                    try {
-                        p2.getErrorStream().transferTo(System.err);
-                    } catch (Exception ignored) {
-                    }
-                });
-
-                pipeThread.start();
-                outThread.start();
-                errThread.start();
-
-                p2.waitFor();
-                pipeThread.join();
-                outThread.join();
-                errThread.join();
-
+                last.waitFor();
                 continue;
             }
 
