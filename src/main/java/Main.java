@@ -25,6 +25,35 @@ public class Main {
     static List<Job> jobsList = new ArrayList<>();
     static int nextJobNumber = 1;
 
+    public static void reapCompletedJobs() {
+        List<Job> completedJobs = new ArrayList<>();
+
+        for (int i = 0; i < jobsList.size(); i++) {
+            Job job = jobsList.get(i);
+
+            if (!job.process.isAlive()) {
+                String marker = " ";
+
+                if (i == jobsList.size() - 1) {
+                    marker = "+";
+                } else if (i == jobsList.size() - 2) {
+                    marker = "-";
+                }
+
+                System.out.printf(
+                        "[%d]%s Done                    %s%n",
+                        job.jobNumber,
+                        marker,
+                        job.command
+                );
+
+                completedJobs.add(job);
+            }
+        }
+
+        jobsList.removeAll(completedJobs);
+    }
+
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String path = System.getenv("PATH");
@@ -33,6 +62,7 @@ public class Main {
 
         File currentDir = new File(System.getProperty("user.dir"));
         while (true) {
+            reapCompletedJobs();
             System.out.print("$ ");
             String input = sc.nextLine();
             List<String> parts = parseCommands(input);
@@ -93,7 +123,7 @@ public class Main {
                 break;
             } else if (cmd.equals("jobs")) {
 
-                List<Job> completedJobs = new ArrayList<>();
+                reapCompletedJobs();
 
                 for (int i = 0; i < jobsList.size(); i++) {
 
@@ -107,25 +137,13 @@ public class Main {
                         marker = "-";
                     }
 
-                    if (job.process.isAlive()) {
-                        System.out.printf(
-                                "[%d]%s Running                 %s &%n",
-                                job.jobNumber,
-                                marker,
-                                job.command
-                        );
-                    } else {
-                        System.out.printf(
-                                "[%d]%s Done                    %s%n",
-                                job.jobNumber,
-                                marker,
-                                job.command
-                        );
-                        completedJobs.add(job);
-                    }
+                    System.out.printf(
+                            "[%d]%s Running                 %s &%n",
+                            job.jobNumber,
+                            marker,
+                            job.command
+                    );
                 }
-
-                jobsList.removeAll(completedJobs);
             } else if (cmd.equals("type")) {
                 System.out.println(type(rem));
             } else if (cmd.equals("echo")) {
