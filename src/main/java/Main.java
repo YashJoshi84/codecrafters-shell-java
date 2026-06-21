@@ -25,10 +25,14 @@ public class Main {
             String outputFile = null;
             boolean appendStdout = false;
             boolean appendStderr = false;
+            boolean background = false;
 
             if (parts.isEmpty())
                 continue;
-
+            if(parts.get(parts.size()-1).equals("&")){
+                background=true;
+                parts.remove(parts.size()-1);
+            }
             int idx = parts.indexOf(">>");
             if (idx == -1) idx = parts.indexOf("1>>");
 
@@ -111,7 +115,11 @@ public class Main {
                     System.out.println("cd: " + rem + ": No such file or directory");
                 }
             } else if (getExecutable(cmd) != null) {
-                Process process = Runtime.getRuntime().exec(parts.toArray(new String[0]));
+                Process process = new ProcessBuilder(parts).start();
+                if (background){
+                    System.out.println("[1]"+process.pid());
+                    continue;
+                }
                 if (appendStderr) {
                     FileOutputStream fos = new FileOutputStream(outputFile, true);
                     process.getInputStream().transferTo(System.out);
