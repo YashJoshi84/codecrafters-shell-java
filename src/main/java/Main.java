@@ -8,6 +8,20 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 
 public class Main {
+    static class Job {
+        int jobNumber;
+        long pid;
+        String command;
+
+        Job(int jobNumber, long pid, String command) {
+            this.jobNumber = jobNumber;
+            this.pid = pid;
+            this.command = command;
+        }
+    }
+
+    static List<Job> jobsList = new ArrayList<>();
+    static int nextJobNumber = 1;
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
         String path = System.getenv("PATH");
@@ -74,7 +88,11 @@ public class Main {
             if (cmd.equals("exit")) {
                 break;
             } else if (cmd.equals("jobs")) {
-
+                for (Job job : jobsList) {
+                    System.out.printf("[%d]+ Running                 %s &%n",
+                            job.jobNumber,
+                            job.command);
+                }
             } else if (cmd.equals("type")) {
                 System.out.println(type(rem));
             } else if (cmd.equals("echo")) {
@@ -117,8 +135,16 @@ public class Main {
             } else if (getExecutable(cmd) != null) {
                 Process process;
                 if (background){
-                     process = new ProcessBuilder(parts).inheritIO().start();
-                    System.out.println("[1] "+process.pid());
+                    process = new ProcessBuilder(parts).inheritIO().start();
+
+                    Job job = new Job(
+                            nextJobNumber++,
+                            process.pid(),
+                            String.join(" ", parts)
+                    );
+                    jobsList.add(job);
+
+                    System.out.println("[" + job.jobNumber + "] " + process.pid());
                     continue;
                 }
                 process = new ProcessBuilder(parts).start();
