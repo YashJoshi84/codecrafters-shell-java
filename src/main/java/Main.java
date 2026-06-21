@@ -26,33 +26,48 @@ public class Main {
     static int nextJobNumber = 1;
 
     public static void reapCompletedJobs() {
-        List<Job> completedJobs = new ArrayList<>();
 
-        for (int i = 0; i < jobsList.size(); i++) {
-            Job job = jobsList.get(i);
+    List<Job> completedJobs = new ArrayList<>();
 
-            if (!job.process.isAlive()) {
-                String marker = " ";
+    for (Job job : jobsList) {
+        if (!job.process.isAlive()) {
+            completedJobs.add(job);
+        }
+    }
 
-                if (i == jobsList.size() - 1) {
-                    marker = "+";
-                } else if (i == jobsList.size() - 2) {
-                    marker = "-";
-                }
+    if (completedJobs.isEmpty()) {
+        return;
+    }
 
-                System.out.printf(
-                        "[%d]%s Done                    %s%n",
-                        job.jobNumber,
-                        marker,
-                        job.command
-                );
+    for (Job job : completedJobs) {
 
-                completedJobs.add(job);
+        String marker = " ";
+
+        int higherJobs = 0;
+
+        for (Job other : jobsList) {
+            if (!completedJobs.contains(other)
+                    && other.jobNumber > job.jobNumber) {
+                higherJobs++;
             }
         }
 
-        jobsList.removeAll(completedJobs);
+        if (higherJobs == 0) {
+            marker = "+";
+        } else if (higherJobs == 1) {
+            marker = "-";
+        }
+
+        System.out.printf(
+                "[%d]%s Done                    %s%n",
+                job.jobNumber,
+                marker,
+                job.command
+        );
     }
+
+    jobsList.removeAll(completedJobs);
+}
 
     public static void main(String[] args) throws Exception {
         Scanner sc = new Scanner(System.in);
