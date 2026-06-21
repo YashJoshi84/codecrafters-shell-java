@@ -128,13 +128,32 @@ public class Main {
                 Process p1 = new ProcessBuilder(left).start();
                 Process p2 = new ProcessBuilder(right).start();
 
-                p1.getInputStream().transferTo(p2.getOutputStream());
-                p2.getOutputStream().close();
+                Thread pipeThread = new Thread(() -> {
+                    try {
+                        p1.getInputStream().transferTo(p2.getOutputStream());
+                        p2.getOutputStream().close();
+                    } catch (Exception ignored) {
+                    }
+                });
 
-                p2.getInputStream().transferTo(System.out);
-                p2.getErrorStream().transferTo(System.err);
+                Thread outThread = new Thread(() -> {
+                    try {
+                        p2.getInputStream().transferTo(System.out);
+                    } catch (Exception ignored) {
+                    }
+                });
 
-                p1.waitFor();
+                Thread errThread = new Thread(() -> {
+                    try {
+                        p2.getErrorStream().transferTo(System.err);
+                    } catch (Exception ignored) {
+                    }
+                });
+
+                pipeThread.start();
+                outThread.start();
+                errThread.start();
+
                 p2.waitFor();
 
                 continue;
